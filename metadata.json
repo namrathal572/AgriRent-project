@@ -1,0 +1,5 @@
+{
+  "name": "AgriRent",
+  "description": "A marketplace for agricultural vehicle rentals connecting farmers and vehicle owners.",
+  "requestFramePermissions": ["geolocation"]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "AgriRent | Farming Vehicle Marketplace",
+  "short_name": "AgriRent",
+  "description": "Book Farming Vehicles — Anytime, Anywhere",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a4a1a",
+  "theme_color": "#1a4a1a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2361/2361958.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

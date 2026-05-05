@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: phone (string)
+    // Fields:
+    //   - name: string (required)
+    //   - phone: string (required)
+    //   - role: string (required, 'farmer' | 'owner')
+    //   - loc: string (optional)
+    //   - password: string (required)
+    //
+    // Collection: vehicles
+    // Document ID: auto-generated or timestamp
+    // Fields:
+    //   - name: string (required)
+    //   - cat: string (required)
+    //   - price: number (required)
+    //   - rate: string (required)
+    //   - loc: string (required)
+    //   - desc: string (required)
+    //   - owner: string (required)
+    //   - ownerPhone: string (required)
+    //   - stars: string (required)
+    //   - emoji: string (required)
+    //   - img: string (required)
+    //   - specs: list (required)
+    //
+    // Collection: bookings
+    // Document ID: auto-generated
+    // Fields:
+    //   - vehicle: string (required)
+    //   - img: string (required)
+    //   - emoji: string (required)
+    //   - date: string (required)
+    //   - hours: number (required)
+    //   - amount: number (required)
+    //   - loc: string (required)
+    //   - farmerPhone: string (required)
+    //   - farmerName: string (required)
+    //   - ownerPhone: string (required)
+    //   - status: string (required, 'pending'|'accepted'|'declined'|'upcoming'|'completed')
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(phone) {
+      return isAuthenticated() && (get(/databases/$(database)/documents/users/$(phone)).data.phone == phone);
+      // Note: In this app, we use phone as ID. Ideally we'd use request.auth.uid.
+      // For now, we'll assume the client passes the phone number they are logged in with.
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "tahirshaik543@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidUser(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.phone is string && data.phone.matches("^\\d{10}$") &&
+             data.role in ['farmer', 'owner'] &&
+             data.password is string && data.password.size() >= 6;
+    }
+
+    function isValidVehicle(data) {
+      return data.name is string && data.name.size() > 0 &&
+             data.cat is string &&
+             data.price is number && data.price > 0 &&
+             data.ownerPhone is string && data.ownerPhone.matches("^\\d{10}$");
+    }
+
+    function isValidBooking(data) {
+      return data.vehicle is string &&
+             data.amount is number && data.amount > 0 &&
+             data.status in ['pending', 'accepted', 'declined', 'upcoming', 'completed'] &&
+             data.farmerPhone is string && data.farmerPhone.matches("^\\d{10}$") &&
+             data.ownerPhone is string && data.ownerPhone.matches("^\\d{10}$");
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    // Allow the test connection check
+    match /test/connection {
+      allow read: if true;
+    }
+
+    match /users/{phone} {
+      // Allow get for login check (Note: In production, use Firebase Auth instead of custom password checks)
+      allow get: if true;
+      allow list: if true; 
+      allow create: if true;
+      allow update: if true;
+    }
+
+    match /vehicles/{vehicleId} {
+      allow read: if true; // Publicly viewable
+      allow create: if true;
+      allow update: if true;
+      allow delete: if true;
+    }
+
+    match /bookings/{bookingId} {
+      // Allow read for the custom login system (Note: In production, use Firebase Auth)
+      allow read: if true; 
+      allow create: if isValidBooking(request.resource.data);
+      allow update: if isValidBooking(request.resource.data);
+    }
+  }
+}

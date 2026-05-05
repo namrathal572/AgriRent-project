@@ -1,0 +1,16 @@
+{
+  "name": "AgriRent",
+  "short_name": "AgriRent",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0f4ed",
+  "theme_color": "#1a4a1a",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2554/2554922.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile for farmers and owners",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the user" },
+        "phone": { "type": "string", "description": "Phone number (unique identifier)" },
+        "role": { "type": "string", "enum": ["farmer", "owner"], "description": "User role" },
+        "loc": { "type": "string", "description": "Last known location" },
+        "password": { "type": "string", "description": "Hashed password (mocked for now)" }
+      },
+      "required": ["name", "phone", "role", "password"]
+    },
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "Agricultural vehicle listed for rent",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "cat": { "type": "string", "description": "Category (Tractors, JCBs, etc.)" },
+        "price": { "type": "number", "description": "Hourly rate as number" },
+        "rate": { "type": "string", "description": "Formatted rate string" },
+        "loc": { "type": "string" },
+        "desc": { "type": "string" },
+        "owner": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "stars": { "type": "string" },
+        "emoji": { "type": "string" },
+        "img": { "type": "string" },
+        "specs": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["name", "cat", "price", "ownerPhone"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Rental booking record",
+      "type": "object",
+      "properties": {
+        "vehicle": { "type": "string" },
+        "img": { "type": "string" },
+        "emoji": { "type": "string" },
+        "date": { "type": "string" },
+        "hours": { "type": "number" },
+        "amount": { "type": "number" },
+        "loc": { "type": "string" },
+        "farmerPhone": { "type": "string" },
+        "farmerName": { "type": "string" },
+        "ownerPhone": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined", "upcoming", "completed"] }
+      },
+      "required": ["vehicle", "date", "hours", "amount", "farmerPhone", "ownerPhone", "status"]
+    }
+  },
+  "firestore": {
+    "/users/{phone}": {
+      "schema": "User",
+      "description": "User profiles indexed by phone number"
+    },
+    "/vehicles/{vehicleId}": {
+      "schema": "Vehicle",
+      "description": "Collection of available vehicles"
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Collection of all bookings"
+    }
+  }
+}
